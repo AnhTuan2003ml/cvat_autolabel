@@ -4,8 +4,6 @@
 
 /// <reference types="cypress" />
 
-import { inspect } from 'util';
-
 export function generateString(countPointsToMove, arrow) {
     let action = '';
     for (let i = 0; i < countPointsToMove; i++) {
@@ -128,7 +126,11 @@ export function format(date) {
  */
 export function prettify(obj) {
     // note: JSON.stringify doesn't expand the object
-    return inspect(obj, { depth: 6 });
+    try {
+        return JSON.stringify(obj, null, 2);
+    } catch (error) {
+        return String(obj);
+    }
 }
 
 export function translatePoint(vector, point) {

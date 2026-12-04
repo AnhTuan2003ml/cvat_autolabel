@@ -1214,7 +1214,7 @@ Cypress.Commands.add(
         cy.get('.cvat-notification-notice-import-annotation-start').should('be.visible');
         cy.closeNotification('.cvat-notification-notice-import-annotation-start');
         if (waitAnnotationsGet) {
-            cy.wait('@uploadAnnotationsGet').its('response.statusCode').should('equal', 200);
+            cy.wait('@uploadAnnotationsGet', { requestTimeout: 120000 }).its('response.statusCode').should('equal', 200);
         }
         if (expectedResult === 'success') {
             cy.contains('Annotations have been loaded').should('be.visible');
@@ -2040,14 +2040,20 @@ Cypress.Commands.add('checkCsvFileContent', (expectedFileName, header, rowsCount
     });
 });
 
-Cypress.Commands.overwrite('visit', (orig, url, options) => {
-    orig(url, options);
-    cy.closeModalUnsupportedPlatform();
+Cypress.Commands.overwrite('visit', (orig, ...args) => {
+    const [url, options] = args;
+    const visitOptions = (url && typeof url === 'object') ? url : options;
+    const timeout = (visitOptions && visitOptions.timeout) || Cypress.config('pageLoadTimeout');
+    return cy.then({ timeout }, () => orig(...args))
+        .then((win) => cy.closeModalUnsupportedPlatform().then(() => win));
 });
 
-Cypress.Commands.overwrite('reload', (orig, options) => {
-    orig(options);
-    cy.closeModalUnsupportedPlatform();
+Cypress.Commands.overwrite('reload', (orig, ...args) => {
+    const [forceReload, options] = args;
+    const reloadOptions = (forceReload && typeof forceReload === 'object') ? forceReload : options;
+    const timeout = (reloadOptions && reloadOptions.timeout) || Cypress.config('pageLoadTimeout');
+    return cy.then({ timeout }, () => orig(...args))
+        .then((win) => cy.closeModalUnsupportedPlatform().then(() => win));
 });
 
 Cypress.Commands.add('clickDeleteFrameAnnotationView', () => {

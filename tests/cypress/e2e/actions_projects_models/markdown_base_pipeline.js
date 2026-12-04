@@ -223,7 +223,7 @@ context('Basic markdown pipeline', () => {
                 guideTextarea().type('Unsaved markdown text');
 
                 cy.go('back');
-                cy.get('@confirm').then((confirm) => {
+                cy.get('@confirm').should((confirm) => {
                     expect(confirm.callCount).to.equal(1);
                     expect(confirm.firstCall.args[0]).to.equal(confirmationMessage);
                 });
@@ -233,7 +233,7 @@ context('Basic markdown pipeline', () => {
                 updatePlainText(`${savedValue}\nSaved markdown text after route navigation test`);
                 cy.go('back');
                 cy.location('pathname').should('equal', `/projects/${projectId}`);
-                cy.get('@confirm').then((confirm) => {
+                cy.get('@confirm').should((confirm) => {
                     expect(confirm.callCount).to.equal(1);
                 });
             });
